@@ -74,11 +74,18 @@ def _rho_once(n, c):
         if r > 1 << 24:  # safety valve; caller restarts with another c
             return n
     if g == n:
-        # Backtrack one step at a time from the saved point.
+        # Backtrack one step at a time from the saved point, with a
+        # step cap: if no factor shows up, give up and return n so the
+        # caller restarts with the next constant instead of looping
+        # forever.
         g = 1
-        while g == 1:
+        steps = 0
+        while g == 1 and steps < 1 << 20:
             ys = (ys * ys + c) % n
             g = gcd(x - ys if x >= ys else ys - x, n)
+            steps += 1
+        if g == 1:
+            return n
     return g
 
 
